@@ -88,5 +88,470 @@
       </div>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- ============ START: headline motion (remove from here to END to undo) ============ -->
+    <style>
+/* A number the browser can animate, so the glow wave can travel letter to letter. */
+@property --hm-wave {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+:root {
+  --hm-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --hm-orange: var(--accent, #ff5a2e);
+}
+
+/* ---- letters: each carries two light layers drawn from its own character */
+[data-hm-letter] {
+  position: relative;
+  --hm-near: 0;
+  will-change: transform, opacity;
+  /* the script drives transform every frame; keep only the colour easing */
+  transition: color 0.8s var(--hm-ease) !important;
+  animation: hm-wave 7s var(--hm-ease) infinite;
+  animation-delay: calc(2.6s + var(--hm-i, 0) * 0.14s);
+}
+@keyframes hm-wave {
+  0%, 22%, 100% { --hm-wave: 0; }
+  9% { --hm-wave: 0.38; }
+}
+
+/* layer 1 — weight and warmth: an orange copy with a stroke and a soft glow.
+   The wave raises it a little as it passes; the cursor raises it fully. */
+[data-hm-letter]::before {
+  content: attr(data-hm-char);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--hm-orange);
+  -webkit-text-stroke: 0.014em var(--hm-orange);
+  text-shadow: 0 0 0.2em color-mix(in srgb, var(--hm-orange) 55%, transparent);
+  opacity: max(var(--hm-wave), var(--hm-near));
+  pointer-events: none;
+  user-select: none;
+}
+
+/* layer 2 — the glitch: red and cyan channels, off except for a split second */
+[data-hm-letter]::after {
+  content: attr(data-hm-char);
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: transparent;
+  text-shadow:
+    -0.03em 0 rgb(255 40 80 / 0.85),
+    0.03em 0 rgb(40 220 255 / 0.85);
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+[data-hm-glitch] [data-hm-letter][data-hm-g]::after {
+  animation: hm-glitch 240ms steps(1) both;
+}
+@keyframes hm-glitch {
+  0% { opacity: 0.9; transform: translateX(-0.02em); }
+  25% { opacity: 0; }
+  50% { opacity: 0.8; transform: translateX(0.025em); }
+  75% { opacity: 0.5; transform: translateX(-0.01em); }
+  100% { opacity: 0; transform: none; }
+}
+
+/* ---- a soft light that glides across the words every few seconds -------- */
+[data-hm-root]::after {
+  content: '';
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: 0;
+  width: 28%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgb(255 244 228 / 0.55), transparent);
+  mix-blend-mode: overlay; /* lifts the cream letters, leaves the dark ground dark */
+  opacity: 0;
+  transform: translateX(-120%);
+  animation: hm-sweep 7s var(--hm-ease) 3.2s infinite;
+}
+@keyframes hm-sweep {
+  0% { opacity: 0; transform: translateX(-120%); }
+  4% { opacity: 1; }
+  30% { opacity: 1; transform: translateX(480%); }
+  34%, 100% { opacity: 0; transform: translateX(480%); }
+}
+
+/* ---- the line's square starts to glow ----------------------------------- */
+[data-hm-root] .u-signature-cap::after {
+  content: '';
+  position: absolute;
+  inset: -140%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--hm-orange) 55%, transparent), transparent 70%);
+  pointer-events: none;
+  animation: hm-cap 3.2s var(--hm-ease) 1.8s infinite alternate both;
+}
+@keyframes hm-cap {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 0.9; transform: scale(1.1); }
+}
+
+/* ---- corner crosshairs pulse ------------------------------------------- */
+[data-hm-root] .u-signature-mark::before,
+[data-hm-root] .u-signature-mark::after {
+  animation: hm-mark 3.6s var(--hm-ease) 2.6s infinite alternate both;
+}
+@keyframes hm-mark {
+  from { opacity: 1; }
+  to { opacity: 0.3; }
+}
+
+/* ---- the spotlight that reveals the grid under the cursor -------------- */
+.hm-spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 440px;
+  height: 440px;
+  margin: -220px 0 0 -220px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s var(--hm-ease);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 70%);
+  will-change: transform, opacity;
+}
+.hm-spot-grid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-image:
+    linear-gradient(to right, var(--line-strong, rgb(255 255 255 / 0.18)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line-strong, rgb(255 255 255 / 0.18)) 1px, transparent 1px);
+  background-size: 72px 72px;
+  background-position: 32px 32px; /* lands on the page's own grid lines */
+  will-change: transform;
+}
+
+/* ---- embers drifting upward --------------------------------------------- */
+.hm-embers {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hm-ember {
+  position: absolute;
+  bottom: -10px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--hm-orange);
+  box-shadow: 0 0 6px 1px var(--hm-orange);
+  opacity: 0;
+  animation: hm-ember var(--d) var(--hm-ease) var(--delay) infinite;
+}
+@keyframes hm-ember {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  15% { opacity: var(--o); }
+  100% { opacity: 0; transform: translate3d(var(--drift), calc(var(--rise) * -1), 0); }
+}
+
+/* ---- barely visible film grain ------------------------------------------ */
+.hm-grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: hm-grain 0.9s steps(5) infinite;
+}
+@keyframes hm-grain {
+  0% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-3%, 2%, 0); }
+  40% { transform: translate3d(2%, -3%, 0); }
+  60% { transform: translate3d(-2%, -1%, 0); }
+  80% { transform: translate3d(3%, 3%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* ---- reduced motion: the headline exactly as it is, still ---------------- */
+@media (prefers-reduced-motion: reduce) {
+  [data-hm-letter],
+  [data-hm-letter]::before,
+  [data-hm-letter]::after,
+  [data-hm-root]::after,
+  [data-hm-root] .u-signature-cap::after,
+  [data-hm-root] .u-signature-mark::before,
+  [data-hm-root] .u-signature-mark::after,
+  .hm-ember,
+  .hm-grain {
+    animation: none !important;
+  }
+  .hm-embers,
+  .hm-spot,
+  .hm-grain {
+    display: none;
+  }
+}
+    </style>
+    <script>
+(() => {
+  'use strict';
+
+  /* ---- what to animate: your existing selectors -------------------- */
+  const CONFIG = {
+    title: '.u-signature',         // the headline
+    letters: '.u-glyph-solid',     // its letters (already one span each)
+    line: '.u-signature-rule',     // the orange line
+    host: 'section',               // nearest ancestor that holds embers + spotlight
+    letterIntro: true,             // letters rise out of their masks on load
+    grain: true,                   // film grain (your site already has a faint one)
+  };
+
+  const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /** Letters: your own spans if the title has them; otherwise wrap each character. */
+  function lettersOf(title) {
+    const own = [...title.querySelectorAll(CONFIG.letters)];
+    if (own.length) return own;
+    const letters = [];
+    const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      const frag = document.createDocumentFragment();
+      for (const ch of node.nodeValue) {
+        if (!ch.trim()) { frag.append(ch); continue; }
+        const span = document.createElement('span');
+        span.textContent = ch;
+        span.style.display = 'inline-block';
+        frag.append(span);
+        letters.push(span);
+      }
+      node.replaceWith(frag);
+    }
+    return letters;
+  }
+
+  function init(title) {
+    title.setAttribute('data-hm-root', '');
+    const letters = lettersOf(title);
+    const host = title.closest(CONFIG.host) || document.body;
+    const tilt = title.parentElement; // tilts the title as a whole, leaving its own transform alone
+    const cleanups = [];
+
+    letters.forEach((el, i) => {
+      el.setAttribute('data-hm-letter', '');
+      el.setAttribute('data-hm-char', el.textContent);
+      el.style.setProperty('--hm-i', i);
+    });
+
+    /* ---- entrance: letters rise out of the mask, the line draws ----- */
+    if (CONFIG.letterIntro) {
+      letters.forEach((el, i) =>
+        el.animate(
+          [
+            { transform: 'translate3d(0, 115%, 0)', opacity: 0, easing: EASE },
+            { transform: 'translate3d(0, -6%, 0)', opacity: 1, offset: 0.62, easing: EASE },
+            { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+          ],
+          { duration: 1150, delay: 120 + i * 55, fill: 'backwards' },
+        ),
+      );
+    }
+    title.querySelector(CONFIG.line)?.animate(
+      [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+      { duration: 1300, delay: 120 + letters.length * 55, easing: EASE, fill: 'backwards' },
+    );
+
+    /* ---- the occasional split-second RGB glitch --------------------- */
+    let glitchTimer = 0;
+    const glitch = () => {
+      const picks = letters.filter(() => Math.random() < 0.3);
+      picks.forEach((el) => el.setAttribute('data-hm-g', ''));
+      title.setAttribute('data-hm-glitch', '');
+      setTimeout(() => {
+        title.removeAttribute('data-hm-glitch');
+        picks.forEach((el) => el.removeAttribute('data-hm-g'));
+      }, 260);
+      glitchTimer = setTimeout(glitch, 7000 + Math.random() * 8000);
+    };
+    glitchTimer = setTimeout(glitch, 5500);
+    cleanups.push(() => clearTimeout(glitchTimer));
+
+    /* ---- embers, spotlight ----------------------------------------- */
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+
+    const embers = document.createElement('div');
+    embers.className = 'hm-embers';
+    embers.setAttribute('aria-hidden', 'true');
+    const count = innerWidth < 640 ? 8 : 14;
+    for (let i = 0; i < count; i++) {
+      const e = document.createElement('i');
+      e.className = 'hm-ember';
+      const s = 1 + Math.random() * 2;
+      e.style.cssText =
+        `--x:${(Math.random() * 100).toFixed(1)}%;--s:${s.toFixed(1)}px;` +
+        `--d:${(9 + Math.random() * 9).toFixed(1)}s;--delay:${(-Math.random() * 18).toFixed(1)}s;` +
+        `--rise:${(55 + Math.random() * 45).toFixed(0)}vh;--drift:${((Math.random() - 0.5) * 80).toFixed(0)}px;` +
+        `--o:${(0.25 + Math.random() * 0.45).toFixed(2)}`;
+      embers.append(e);
+    }
+    host.append(embers);
+    cleanups.push(() => embers.remove());
+
+    const spot = document.createElement('div');
+    spot.className = 'hm-spot';
+    spot.setAttribute('aria-hidden', 'true');
+    const spotGrid = document.createElement('div');
+    spotGrid.className = 'hm-spot-grid';
+    spot.append(spotGrid);
+    if (finePointer) {
+      host.append(spot);
+      cleanups.push(() => spot.remove());
+    }
+
+    /* ---- pointer, scroll and the per-frame response ----------------- */
+    const R = 150; // px: how far a letter feels the pointer
+    const SPRING = { k: 170, c: 13 };
+    const state = letters.map(() => ({ lift: 0, vl: 0, skew: 0, vs: 0, near: 0, cx: 0, cy: 0 }));
+    let px = -1e4, py = -1e4, present = false;
+    let rx = 0, ry = 0, sx = 0, sy = 0;
+    let visible = true, frame = 0, last = performance.now();
+
+    const measure = () => {
+      const t = title.getBoundingClientRect();
+      letters.forEach((el, i) => {
+        const r = el.getBoundingClientRect();
+        state[i].cx = r.left + r.width / 2 - t.left;
+        state[i].cy = r.top + r.height / 2 - t.top;
+      });
+      const h = host.getBoundingClientRect();
+      spotGrid.style.width = `${h.width}px`;
+      spotGrid.style.height = `${h.height}px`;
+    };
+
+    const onMove = (e) => {
+      if (e.pointerType !== 'mouse') return;
+      px = e.clientX;
+      py = e.clientY;
+      present = true;
+      wake();
+    };
+    const onLeave = () => { present = false; wake(); };
+
+    const tick = (now) => {
+      frame = 0;
+      if (!title.isConnected) return teardown();
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+
+      const t = title.getBoundingClientRect();
+      const h = host.getBoundingClientRect();
+      const em = parseFloat(getComputedStyle(title).fontSize) || 16;
+      const scroll = Math.min(Math.max(scrollY / (innerHeight * 0.9), 0), 1);
+
+      // the whole title leans toward the pointer
+      const trx = present ? Math.max(-1, Math.min(1, (px - (t.left + t.width / 2)) / (innerWidth / 2))) : 0;
+      const try_ = present ? Math.max(-1, Math.min(1, (py - (t.top + t.height / 2)) / (innerHeight / 2))) : 0;
+      rx += (trx - rx) * 0.07;
+      ry += (try_ - ry) * 0.07;
+      if (tilt) tilt.style.transform = `perspective(1100px) rotateX(${(-ry * 4).toFixed(3)}deg) rotateY(${(rx * 5).toFixed(3)}deg)`;
+
+      // letters near the pointer lift, skew and warm; scroll pulls them apart
+      let moving = Math.abs(trx - rx) + Math.abs(try_ - ry) > 0.002;
+      letters.forEach((el, i) => {
+        const s = state[i];
+        const lx = t.left + s.cx, ly = t.top + s.cy;
+        const d = Math.hypot(lx - px, ly - py);
+        const pull = present ? Math.pow(Math.max(0, 1 - d / R), 2) : 0;
+        const dir = lx < px ? 1 : -1;
+        s.vl += (SPRING.k * (pull * 0.14 - s.lift) - SPRING.c * s.vl) * dt;
+        s.vs += (SPRING.k * (pull * 9 * dir - s.skew) - SPRING.c * s.vs) * dt;
+        s.lift += s.vl * dt;
+        s.skew += s.vs * dt;
+        s.near += (pull - s.near) * 0.16;
+        if (Math.abs(s.vl) + Math.abs(s.vs) + Math.abs(pull - s.near) > 0.001) moving = true;
+
+        const spread = (s.cx - t.width / 2) * scroll * 0.16;
+        el.style.transform = `translate3d(${spread.toFixed(2)}px, ${(-s.lift * em).toFixed(2)}px, 0) skewX(${s.skew.toFixed(2)}deg)`;
+        el.style.opacity = (1 - scroll * 0.6).toFixed(3);
+        el.style.setProperty('--hm-near', s.near.toFixed(3));
+      });
+
+      // the spotlight trails the pointer; its grid stays pinned to the page
+      if (spot.isConnected) {
+        const tx = px - h.left, ty = py - h.top;
+        sx += (tx - sx) * 0.12;
+        sy += (ty - sy) * 0.12;
+        spot.style.opacity = present ? '1' : '0';
+        spot.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0)`;
+        spotGrid.style.transform = `translate3d(${(220 - sx).toFixed(1)}px, ${(220 - sy).toFixed(1)}px, 0)`;
+        if (present && Math.abs(tx - sx) + Math.abs(ty - sy) > 0.5) moving = true;
+      }
+
+      if (visible && (moving || scroll > 0)) frame = requestAnimationFrame(tick);
+    };
+
+    const wake = () => {
+      if (!frame && visible) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      wake();
+    });
+    io.observe(title);
+    const ro = new ResizeObserver(measure);
+    ro.observe(title);
+    measure();
+
+    if (finePointer) {
+      addEventListener('pointermove', onMove, { passive: true });
+      document.documentElement.addEventListener('pointerleave', onLeave);
+    }
+    addEventListener('scroll', wake, { passive: true });
+    addEventListener('resize', measure);
+
+    function teardown() {
+      cleanups.forEach((fn) => fn());
+      io.disconnect();
+      ro.disconnect();
+      removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
+      removeEventListener('scroll', wake);
+      removeEventListener('resize', measure);
+      if (tilt) tilt.style.transform = '';
+    }
+    wake();
+  }
+
+  /* ---- film grain, once for the page ------------------------------ */
+  if (CONFIG.grain && !document.querySelector('.hm-grain')) {
+    const grain = document.createElement('div');
+    grain.className = 'hm-grain';
+    grain.setAttribute('aria-hidden', 'true');
+    document.body.append(grain);
+  }
+
+  /* ---- attach now, and again whenever the headline is (re)rendered -- */
+  const scan = () => document.querySelectorAll(`${CONFIG.title}:not([data-hm-root])`).forEach(init);
+  let queued = 0;
+  new MutationObserver(() => {
+    if (!queued) queued = requestAnimationFrame(() => { queued = 0; scan(); });
+  }).observe(document.body, { childList: true, subtree: true });
+  scan();
+})();
+    </script>
+    <!-- ============ END: headline motion ============ -->
   </body>
 </html>

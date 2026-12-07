@@ -1,0 +1,131 @@
+/* ------------------------------------------------------------------ *\
+   HERO ATMOSPHERE — styles for HeroAtmosphere.tsx and friends.
+   Kept faint on purpose: every layer sits under the type and should be
+   felt more than seen.
+\* ------------------------------------------------------------------ */
+
+.hero-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Two soft warm pools of light, drifting on a long loop. */
+.hero-ambient {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(38% 34% at 74% 30%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    radial-gradient(32% 30% at 18% 72%, color-mix(in srgb, var(--cinema-sweep) 7%, transparent), transparent 70%);
+  animation: hero-ambient 28s ease-in-out infinite alternate;
+}
+@keyframes hero-ambient {
+  from {
+    transform: translate3d(-3%, 2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4%, -3%, 0) scale(1.08);
+  }
+}
+
+/* How far the grid's reveal has spread from the centre. Registered, so the
+   browser can animate it; at rest it covers everything. */
+@property --grid-reveal {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 130%;
+}
+
+/* A very faint, still grid — strongest where the forms are, gone at the
+   edges — that fades in very slowly from the centre outwards: two masks,
+   the fixed edge fade and the growing reveal, intersected. */
+.hero-grid {
+  position: absolute;
+  inset: -40px;
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  opacity: 0.45;
+  animation: hero-grid-in 3.6s cubic-bezier(0.33, 0, 0.2, 1) 0.2s both;
+  -webkit-mask-image:
+    radial-gradient(ellipse 62% 55% at 72% 32%, #000 0%, transparent 78%),
+    radial-gradient(circle at 50% 42%, #000 calc(var(--grid-reveal) - 25%), transparent var(--grid-reveal));
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 62% 55% at 72% 32%, #000 0%, transparent 78%),
+    radial-gradient(circle at 50% 42%, #000 calc(var(--grid-reveal) - 25%), transparent var(--grid-reveal));
+  mask-composite: intersect;
+}
+
+@keyframes hero-grid-in {
+  from {
+    --grid-reveal: 0%;
+    opacity: 0;
+  }
+}
+
+/* The cursor's orange glow, moved by the scene loop. */
+.hero-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 15%, transparent) 0%, transparent 65%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.dark .hero-glow {
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 20%, transparent) 0%, transparent 65%);
+}
+
+/* ---- identity line --------------------------------------------------- */
+/* The hold indicator under the counter fills across each statement's turn. */
+.hero-hold {
+  transform-origin: left;
+  animation: hero-hold var(--hold) linear both;
+}
+@keyframes hero-hold {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ---- scroll cue ------------------------------------------------------ */
+.hero-scroll-dot {
+  animation: hero-scroll 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes hero-scroll {
+  0% {
+    transform: translate(-50%, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  70% {
+    transform: translate(-50%, 0.85rem);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, 0.85rem);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ambient,
+  .hero-grid,
+  .hero-hold,
+  .hero-scroll-dot {
+    animation: none;
+  }
+  .hero-glow {
+    display: none;
+  }
+}

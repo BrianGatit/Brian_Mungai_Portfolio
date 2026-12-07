@@ -4,8 +4,7 @@ import { cn } from '@/utils/cn'
 import { useMediaQuery } from '@/hooks/useUi'
 import { easeEditorial, maskTravel } from '@/utils/motion'
 import { SignatureHeading, SIGNATURE_DURATION } from './SignatureHeading'
-import { FloatingForms } from '@/components/visual/FloatingForms'
-import { LowPolyField } from '@/components/visual/LowPolyField'
+import { HeroForms } from '@/components/hero/HeroForms'
 
 /** How long each supporting role holds before the next replaces it. */
 const ROLE_HOLD = 4.2
@@ -31,8 +30,9 @@ interface HeroHeadingProps {
 /**
  * The home hero's heading: a name, the signature two-line composition, and
  * supporting roles that rise in beneath it and take turns in a fixed slot.
- * On desktop the floating forms behind it shift with the pointer at different
- * depths; the composition itself settles and stays perfectly still.
+ * Solid forms float behind it to the right, lit by and leaning toward the
+ * pointer; the type answers the pointer only in its lighting and a few
+ * letters' pixel shifts, so the composition itself stays still.
  *
  * Every motion is opt-out: touch and small screens get no pointer effects,
  * and reduced motion gets the whole heading already set, with no rotation.
@@ -67,17 +67,20 @@ export function HeroHeading({ name, headline, roles, delay = 0, className }: Her
   }
 
   return (
-    <div className={cn('relative', className)} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
-      {/* atmosphere: the faceted field and three floating forms */}
-      <LowPolyField className="absolute -inset-x-[8%] -inset-y-[20%] -z-10 h-[140%] w-[116%]" delay={delay} />
-      <FloatingForms
-        pointerX={pointerX}
-        pointerY={pointerY}
-        delay={landed - 0.6}
-        className="absolute inset-0 -z-10 hidden sm:block"
-      />
+    // The camera push: the whole composition starts a little close and
+    // invisible, then settles back into place — depth from the first frame.
+    <motion.div
+      className={cn('relative', className)}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+      initial={reduceMotion ? false : { scale: 1.1, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ duration: 1.5, ease: [0.33, 0, 0.13, 1], delay: Math.max(delay - 0.1, 0) }}
+    >
+      {/* the floating forms: solid, lit, tumbling — to the right of the type */}
+      <HeroForms delay={landed - 1.4} className="absolute -inset-x-[4%] -inset-y-[30%] -z-10" />
 
-      <h1>
+      <h1 id="hero-heading">
         <span className="sr-only">{`${titleCase(name)} — ${listOf([headline, ...roles].map(titleCase))}`}</span>
 
         <span aria-hidden className="block">
@@ -100,19 +103,19 @@ export function HeroHeading({ name, headline, roles, delay = 0, className }: Her
               delay={headlineAt}
               pointerX={pointerX}
               pointerY={pointerY}
-              className="text-[13.5vw] md:text-[min(10.6vw,11rem)]"
+              className="text-[clamp(3rem,5vw,4.5rem)]"
             />
           </span>
 
-          {/* supporting roles */}
+          {/* supporting roles — sized under the headline, so it stays dominant */}
           <RoleSwap
             roles={roles}
             start={landed - 0.35}
-            className="mt-6 font-display text-[clamp(1.5rem,4.6vw,4.75rem)] leading-[0.95] font-bold tracking-[-0.03em] text-ink-secondary uppercase md:mt-9"
+            className="mt-5 font-display text-[clamp(1.05rem,1.9vw,1.6rem)] leading-[0.95] font-bold tracking-[-0.02em] text-ink-secondary uppercase md:mt-7"
           />
         </span>
       </h1>
-    </div>
+    </motion.div>
   )
 }
 

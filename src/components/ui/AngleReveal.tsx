@@ -26,7 +26,7 @@ interface AngleRevealProps {
  *
  * Reduced motion shows the media at once (a cover is not a transform, so
  * `MotionConfig reducedMotion` alone would not catch it).
- */
+ */0
 export function AngleReveal({ children, className, delay = 0, cover = 'var(--surface)' }: AngleRevealProps) {
   const reduceMotion = useReducedMotion()
   const ref = useRef<HTMLDivElement>(null)

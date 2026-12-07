@@ -69,6 +69,13 @@ export function runSmoke() {
         'GRAPHIC DESIGNER',
         'u-signature-rule',
         'whitespace-nowrap',
+        // The identity line, the availability it reports, and both actions.
+        'Building beyond the ordinary.',
+        'Creating technology with purpose.',
+        'Open to opportunities',
+        'Explore my work',
+        'Let’s connect',
+        'id="hero-heading"',
       ],
     },
     { path: '/about', pattern: '/about', element: <About />, expect: 'Trajectory' },

@@ -12,6 +12,15 @@ export const site = {
   location: 'Nairobi, Kenya',
   timezone: 'EAT · GMT+3',
   availability: 'Available for select work — 2026',
+  /** Drives the hero's live "Open to opportunities" indicator — set false to hide it. */
+  openToOpportunities: true,
+  /** The hero's rotating identity line, one statement at a time. */
+  statements: [
+    'Building beyond the ordinary.',
+    'Turning ideas into digital experiences.',
+    'Engineering solutions that matter.',
+    'Creating technology with purpose.',
+  ],
   email: 'hello@brianmungai.com',
   url: 'https://brianmungai.com',
   tagline: 'I design the identity, engineer the product, model the data and build the intelligent systems around it.',

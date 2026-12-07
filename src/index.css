@@ -436,46 +436,77 @@
     font-size: 0.97em;
     letter-spacing: -0.014em;
   }
-  .u-signature-rule {
+  /* The axis: a slot for the rule, which draws across it, and the orange
+     square that caps it past the words. The square is its own element so the
+     rule's draw never stretches it. */
+  .u-signature-axis {
+    position: relative;
     width: calc(100% + 0.32em);
     height: max(1px, 0.011em);
     margin-block: 0.104em 0.126em;
-    background: var(--accent);
   }
-  /* The orange square that ends the axis, past the words. */
   .u-signature-rule {
-    position: relative;
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: left;
   }
-  .u-signature-rule::after {
-    content: '';
+  .u-signature-cap {
     position: absolute;
     right: 0;
     top: 50%;
     width: 0.055em;
     height: 0.055em;
-    translate: 0 -50%;
-    background: var(--accent);
+    margin-top: -0.0275em;
   }
-  /* Hairline corner marks — registration marks framing the block. */
+  /* Hairline crosshairs in the four corners — registration marks on a proof.
+     The right-hand pair sits clear of the rule's square. */
   .u-signature-mark {
     position: absolute;
     width: 0.16em;
     height: 0.16em;
-    border: 0 solid var(--ink-faint);
     pointer-events: none;
   }
-  .u-signature-mark--start {
-    top: -0.1em;
-    left: -0.2em;
-    border-width: max(1px, 0.006em) 0 0 max(1px, 0.006em);
+  .u-signature-mark::before,
+  .u-signature-mark::after {
+    content: '';
+    position: absolute;
+    background: var(--ink-faint);
   }
-  .u-signature-mark--end {
-    bottom: -0.06em;
-    right: -0.2em;
-    border-width: 0 max(1px, 0.006em) max(1px, 0.006em) 0;
+  .u-signature-mark::before {
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    margin-top: -0.5px;
+  }
+  .u-signature-mark::after {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    margin-left: -0.5px;
+  }
+  .u-signature-mark--tl {
+    top: -0.2em;
+    left: -0.28em;
+  }
+  .u-signature-mark--tr {
+    top: -0.2em;
+    right: -0.5em;
+  }
+  .u-signature-mark--bl {
+    bottom: -0.16em;
+    left: -0.28em;
+  }
+  .u-signature-mark--br {
+    bottom: -0.16em;
+    right: -0.5em;
   }
 
-  /* One letter: the solid face plus, while it assembles, its outline bands. */
+  /* One letter: a mask, the pointer's few-pixel shift, the rise out of the
+     mask, and the solid face — each its own element so no two transforms
+     ever compete. */
   .u-glyph {
     position: relative;
     display: inline-block;
@@ -487,28 +518,26 @@
     text-shadow:
       calc(var(--hl-x, 0em) + var(--lx, 0) * 0.012em) calc(var(--ly, 0) * 0.01em) 0 var(--signature-edge-live),
       calc(var(--lx, 0) * -0.03em) calc(0.035em + var(--ly, 0) * -0.02em) 0.07em var(--signature-shadow);
+    transition:
+      transform 0.8s var(--ease-editorial),
+      color 0.8s var(--ease-editorial);
   }
   /* Each line's first letter keeps a fine warm edge even at rest. */
   .u-glyph--lead {
     --hl-x: max(-1.5px, -0.008em);
   }
-  /* A band: an outline copy of the letter, cut to one horizontal slice. */
-  .u-glyph-band {
-    position: absolute;
-    inset: 0;
-    color: transparent;
-    -webkit-text-stroke: max(1px, 0.007em) var(--signature-ink);
-    pointer-events: none;
-    user-select: none;
+  /* Hover: the letters open out a hair — by transform, letter by letter, so
+     nothing reflows — and the cream warms very faintly toward the orange. */
+  @media (hover: hover) and (pointer: fine) {
+    .u-signature:hover .u-glyph-solid {
+      transform: translateX(calc(var(--i, 0) * 0.007em));
+      color: color-mix(in srgb, var(--signature-ink) 88%, var(--accent));
+    }
   }
-  /* Decorative copies draw their letter from `data-char`, so they are never
-     part of the text: selecting or copying the heading yields only the words. */
-  .u-glyph-band::before,
-  .u-glyph-copy::before {
-    content: attr(data-char);
-  }
-  .u-glyph-band--accent {
-    -webkit-text-stroke-color: var(--accent);
+  @media (prefers-reduced-motion: reduce) {
+    .u-signature:hover .u-glyph-solid {
+      transform: none;
+    }
   }
 
   /* The roles' light runs amber into orange — the two halves of the mark. */
@@ -521,36 +550,6 @@
       transparent 64%
     );
   }
-  /* A thin warm-orange line of light — a sliver, not a glow. */
-  .u-cinema-sweep--thin {
-    background-image: linear-gradient(
-      100deg,
-      transparent 47%,
-      var(--cinema-light) 50%,
-      transparent 53%
-    );
-  }
-  /* The floating forms' own slow drift, under the pointer parallax. */
-  .u-shard {
-    animation: u-shard 13s ease-in-out infinite alternate;
-  }
-  @keyframes u-shard {
-    to {
-      transform: translate3d(0, -12px, 0) rotate(5deg);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .u-shard {
-      animation: none;
-    }
-  }
-
-  /* The facet field fades out at its edges rather than ending on a line. */
-  .u-facets {
-    -webkit-mask-image: radial-gradient(ellipse 60% 62% at 55% 50%, #000 30%, transparent 78%);
-    mask-image: radial-gradient(ellipse 60% 62% at 55% 50%, #000 30%, transparent 78%);
-  }
-
   /* ---- logo mark ------------------------------------------------- */
   /* On hover the amber stroke rises a touch, as if the fold had just been
      made. Units are the mark's own (584 wide), so it scales with the logo. */

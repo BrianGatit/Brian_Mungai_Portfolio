@@ -1,5 +1,6 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { featuredProjects } from '@/data/projects'
 import { featuredArticles, articles } from '@/data/writing'
 import { site, stats, services, story } from '@/data/site'
@@ -11,13 +12,15 @@ import { MagneticButton } from '@/components/ui/MagneticButton'
 import { Marquee } from '@/components/ui/Marquee'
 import { Reveal, RevealGroup, RevealItem, RuleLine } from '@/components/ui/Reveal'
 import { HeroHeading } from '@/components/ui/HeroHeading'
+import { HeroAtmosphere } from '@/components/hero/HeroAtmosphere'
+import { IdentityLine } from '@/components/hero/IdentityLine'
+import { ScrollCue } from '@/components/hero/ScrollCue'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { ProjectGrid } from '@/components/project/ProjectGrid'
 import { ArticleCard } from '@/components/writing/ArticleCard'
 import { HeroVisual } from '@/components/visual/HeroVisual'
 import { Portrait } from '@/components/visual/Portrait'
 import { ProjectVisual } from '@/components/visual/ProjectVisual'
-import { ArrowDown } from '@/components/ui/Icons'
 import { easeEditorial } from '@/utils/motion'
 import { usePageParallax } from '@/hooks/useParallax'
 
@@ -26,73 +29,86 @@ import { usePageParallax } from '@/hooks/useParallax'
 \* ------------------------------------------------------------------ */
 
 function Hero() {
+  const heroRef = useRef<HTMLElement>(null)
+  const reduceMotion = useReducedMotion()
   // The photograph lags the headline slightly as the page scrolls away.
   const portraitY = usePageParallax(40)
 
+  // As the hero leaves, the heading recedes: it rises a little, scales down a
+  // touch and dims only in the last stretch, so it never fades while read.
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
+  const headingY = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [0, -90])
+  const headingScale = useTransform(scrollYProgress, [0, 1], reduceMotion ? [1, 1] : [1, 0.965])
+  const headingOpacity = useTransform(scrollYProgress, [0, 0.45, 1], reduceMotion ? [1, 1, 1] : [1, 1, 0.3])
+
   return (
-    <section className="u-shell pt-32 pb-10 md:pt-40 md:pb-14" aria-labelledby="hero-heading">
-      {/* status row */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.15 }}
-        className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5"
-      >
-        <p className="u-eyebrow">
-          {site.location} · {site.timezone}
-        </p>
-        <p className="u-eyebrow flex items-center gap-2.5 text-ink">
-          <span className="relative flex size-1.5">
-            <span className="absolute inline-flex size-full rounded-full bg-accent" />
-            <span
-              aria-hidden
-              className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-70"
-            />
-          </span>
-          {site.availability}
-        </p>
-      </motion.div>
+    <section ref={heroRef} className="relative isolate overflow-hidden" aria-labelledby="hero-heading">
+      {/* grid, particles, ambient light and the cursor's glow — full width */}
+      <HeroAtmosphere />
 
-      {/* The headline — name, a monumental profession and the roles that
-          take turns beneath it, in a low-poly atmosphere. */}
-      <HeroHeading
-        name="Brian Mungai"
-        headline="SOFTWARE ENGINEER"
-        roles={['CREATIVE DEVELOPER', 'DATA SCIENTIST', 'GRAPHIC DESIGNER']}
-        delay={0.2}
-        className="mt-10 md:mt-14"
-      />
-
-      {/* lead + portrait */}
-      <div className="mt-12 grid grid-cols-1 gap-12 md:mt-16 lg:grid-cols-12 lg:gap-16">
-        {/* The photograph leads on mobile, sits to the right on desktop. */}
+      <div className="u-shell pt-32 pb-10 md:pt-40 md:pb-14">
+        {/* status row */}
         <motion.div
-          style={{ y: portraitY }}
-          className="order-1 lg:order-2 lg:col-span-4 lg:col-start-9"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.15 }}
+          className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5"
         >
-          <Portrait priority className="max-w-[26rem] lg:ml-auto" />
+          <p className="u-eyebrow">{site.location}</p>
+          <p className="u-eyebrow">{site.timezone}</p>
         </motion.div>
 
-        <div className="order-2 lg:order-1 lg:col-span-5">
-          <Reveal y={18} delay={0.35}>
-            <p className="max-w-[44ch] text-lead text-ink-secondary">
-              building is art. over time, i fell in love with technology not as a tool but as a medium, something you can shape, question, and refine. that curiosity pulled me into building products for myself and for others, which eventually led me deeper into ai, machine learning, and adjacent technical spaces. what drives me now is using these skills with intention to create systems that are thoughtful, useful, and grounded in both engineering and creativity
-            </p>
-          </Reveal>
+        {/* The headline — name, a monumental profession and the roles that
+            take turns beneath it, with solid forms floating to its right. */}
+        <motion.div style={{ y: headingY, scale: headingScale, opacity: headingOpacity }} className="origin-top-left">
+          <HeroHeading
+            name="Brian Mungai"
+            headline="SOFTWARE ENGINEER"
+            roles={['CREATIVE DEVELOPER', 'DATA SCIENTIST', 'GRAPHIC DESIGNER']}
+            delay={0.2}
+            className="mt-10 md:mt-14"
+          />
+        </motion.div>
 
-          <Reveal y={16} delay={0.45} className="mt-10 flex flex-wrap items-center gap-4">
-            <MagneticButton to="/work" size="lg" withArrow>
-              View my work
-            </MagneticButton>
-            <MagneticButton to="/contact" variant="outline" size="lg">
-              Let’s work together
-            </MagneticButton>
-          </Reveal>
+        {/* who, in one line at a time — and whether I am available */}
+        <IdentityLine
+          statements={site.statements}
+          available={site.openToOpportunities}
+          availabilityLabel="Open to opportunities"
+          delay={2.5}
+          className="mt-10 md:mt-14"
+        />
 
-          <Reveal y={12} delay={0.6} className="mt-14 hidden items-center gap-3 lg:flex">
-            <ArrowDown className="animate-[u-drift_2.6s_ease-in-out_infinite] text-[1.1rem] text-ink-faint" />
-            <span className="u-eyebrow text-ink-faint">Scroll</span>
-          </Reveal>
+        {/* lead + portrait */}
+        <div className="mt-12 grid grid-cols-1 gap-12 md:mt-16 lg:grid-cols-12 lg:gap-16">
+          {/* The photograph leads on mobile, sits to the right on desktop. */}
+          <motion.div
+            style={{ y: portraitY }}
+            className="order-1 lg:order-2 lg:col-span-4 lg:col-start-9"
+          >
+            <Portrait priority className="max-w-[26rem] lg:ml-auto" />
+          </motion.div>
+
+          <div className="order-2 lg:order-1 lg:col-span-5">
+            <Reveal y={18} delay={0.35}>
+              <p className="max-w-[44ch] text-lead text-ink-secondary">
+                building is art. over time, i fell in love with technology not as a tool but as a medium, something you can shape, question, and refine. that curiosity pulled me into building products for myself and for others, which eventually led me deeper into ai, machine learning, and adjacent technical spaces. what drives me now is using these skills with intention to create systems that are thoughtful, useful, and grounded in both engineering and creativity
+              </p>
+            </Reveal>
+
+            <Reveal y={16} delay={0.45} className="mt-10 flex flex-wrap items-center gap-4">
+              <MagneticButton to="/work" size="lg" withArrow glow>
+                Explore my work
+              </MagneticButton>
+              <MagneticButton to="/contact" variant="outline" size="lg" withArrow glow>
+                Let’s connect
+              </MagneticButton>
+            </Reveal>
+
+            <Reveal y={12} delay={0.6} className="mt-14 hidden lg:block">
+              <ScrollCue target={heroRef} />
+            </Reveal>
+          </div>
         </div>
       </div>
     </section>

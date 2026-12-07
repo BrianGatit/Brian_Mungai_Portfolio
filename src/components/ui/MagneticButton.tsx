@@ -22,6 +22,8 @@ interface MagneticButtonProps {
   /** Pixels of pull towards the cursor. */
   strength?: number
   withArrow?: boolean
+  /** A soft orange glow on hover and focus — for the most important actions. */
+  glow?: boolean
   className?: string
   'aria-label'?: string
 }
@@ -55,6 +57,7 @@ export function MagneticButton({
   size = 'md',
   strength = 14,
   withArrow = false,
+  glow = false,
   className,
   'aria-label': ariaLabel,
 }: MagneticButtonProps) {
@@ -87,6 +90,8 @@ export function MagneticButton({
     'font-mono uppercase tracking-[0.14em] leading-none',
     'transition-colors duration-500 ease-[var(--ease-editorial)]',
     'rounded-[var(--radius-card)] select-none',
+    glow &&
+      'transition-[color,border-color,box-shadow] hover:shadow-[0_14px_44px_-14px_var(--accent)] focus-visible:shadow-[0_14px_44px_-14px_var(--accent)]',
     variants[variant],
     sizes[size],
     className,
@@ -110,8 +115,13 @@ export function MagneticButton({
         )}
       >
         {children}
+        {/* On hover the arrow leaves up and to the right while a second one
+            arrives from the lower left — it reads as going somewhere. */}
         {withArrow && (
-          <ArrowUpRight className="text-[1.05em] transition-transform duration-500 ease-[var(--ease-editorial)] group-hover/mag:translate-x-0.5 group-hover/mag:-translate-y-0.5" />
+          <span aria-hidden className="relative inline-block size-[1.05em] overflow-hidden">
+            <ArrowUpRight className="absolute inset-0 size-full transition-transform duration-500 ease-[var(--ease-editorial)] group-hover/mag:translate-x-full group-hover/mag:-translate-y-full group-focus-visible/mag:translate-x-full group-focus-visible/mag:-translate-y-full" />
+            <ArrowUpRight className="absolute inset-0 size-full -translate-x-full translate-y-full transition-transform duration-500 ease-[var(--ease-editorial)] group-hover/mag:translate-x-0 group-hover/mag:translate-y-0 group-focus-visible/mag:translate-x-0 group-focus-visible/mag:translate-y-0" />
+          </span>
         )}
       </span>
     </>

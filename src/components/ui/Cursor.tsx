@@ -3,9 +3,11 @@ import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/reac
 import { useMediaQuery } from '@/hooks/useUi'
 
 /**
- * A trailing ring that follows the pointer and changes with what sits under it:
+ * A small glowing dot exactly on the pointer, and a trailing ring that follows
+ * on a spring and changes with what sits under it:
  * a wider ring over links and buttons, a soft accent wash over images, and a
- * small label over project media (`data-cursor="View case study"`).
+ * small label over project media (`data-cursor="View case study"`). Over
+ * buttons and links the ring is pulled toward the element's centre.
  *
  * The native cursor is deliberately left visible — hiding it is a common
  * portfolio trick that costs real usability — so this reads as an accent on
@@ -38,10 +40,14 @@ export function Cursor() {
   const reduceMotion = useReducedMotion()
   const enabled = finePointer && !reduceMotion
 
+  // The dot sits exactly on the pointer; the ring follows its own target on
+  // a spring, which interactive elements pull toward their centre.
   const x = useMotionValue(-200)
   const y = useMotionValue(-200)
-  const springX = useSpring(x, { stiffness: 500, damping: 38, mass: 0.3 })
-  const springY = useSpring(y, { stiffness: 500, damping: 38, mass: 0.3 })
+  const ringTargetX = useMotionValue(-200)
+  const ringTargetY = useMotionValue(-200)
+  const springX = useSpring(ringTargetX, { stiffness: 500, damping: 38, mass: 0.3 })
+  const springY = useSpring(ringTargetY, { stiffness: 500, damping: 38, mass: 0.3 })
 
   const [mode, setMode] = useState<Mode>('idle')
   const [label, setLabel] = useState<string | null>(null)
@@ -68,6 +74,23 @@ export function Cursor() {
       lastY = event.clientY
       x.set(lastX)
       y.set(lastY)
+
+      // Magnetism: over a button or link of ordinary size, the ring is drawn
+      // a third of the way toward its centre. Large blocks (cards) are left
+      // alone — the pull would only feel like lag there.
+      let ringX = lastX
+      let ringY = lastY
+      const target = (event.target as Element | null)?.closest?.(INTERACTIVE)
+      if (target) {
+        const box = target.getBoundingClientRect()
+        if (box.width < 420 && box.height < 160) {
+          ringX += (box.left + box.width / 2 - ringX) * 0.35
+          ringY += (box.top + box.height / 2 - ringY) * 0.35
+        }
+      }
+      ringTargetX.set(ringX)
+      ringTargetY.set(ringY)
+
       setVisible(true)
       apply(event.target as Element | null)
     }
@@ -115,43 +138,56 @@ export function Cursor() {
       window.removeEventListener('keydown', onKeyDown)
       if (frame) cancelAnimationFrame(frame)
     }
-  }, [enabled, x, y])
+  }, [enabled, x, y, ringTargetX, ringTargetY])
 
   if (!enabled) return null
 
   const size = SIZE[mode]
   const showLabel = mode === 'label'
   const opacity = !visible || mode === 'text' ? 0 : mode === 'idle' ? 0.5 : 1
+  const dotOpacity = !visible || mode === 'text' || showLabel ? 0 : 1
 
   return (
-    <motion.div
-      aria-hidden
-      className="pointer-events-none fixed top-0 left-0 z-[95]"
-      style={{ x: springX, y: springY }}
-    >
-      <motion.div
-        className="flex items-center justify-center rounded-full border border-accent text-[0.58rem] font-medium tracking-[0.16em] text-on-accent uppercase"
-        initial={false}
-        animate={{
-          width: size,
-          height: size,
-          x: -size / 2,
-          y: -size / 2,
-          opacity,
-          scale: pressed ? 0.86 : 1,
-          backgroundColor: showLabel ? 'var(--accent)' : mode === 'media' ? 'var(--accent-wash)' : 'rgba(0,0,0,0)',
-        }}
-        transition={{ type: 'spring', stiffness: 320, damping: 28, mass: 0.45 }}
-      >
-        <motion.span
+    <>
+      {/* the glowing dot — no spring, so it never lags the pointer */}
+      <motion.div aria-hidden className="pointer-events-none fixed top-0 left-0 z-[96]" style={{ x, y }}>
+        <motion.div
+          className="-mt-[3px] -ml-[3px] size-1.5 rounded-full bg-accent shadow-[0_0_10px_2px_var(--accent)]"
           initial={false}
-          animate={{ opacity: showLabel ? 1 : 0, scale: showLabel ? 1 : 0.8 }}
-          transition={{ duration: 0.18 }}
-          className="px-3 text-center leading-tight"
-        >
-          {label}
-        </motion.span>
+          animate={{ opacity: dotOpacity, scale: pressed ? 0.6 : mode === 'link' ? 1.35 : 1 }}
+          transition={{ duration: 0.2 }}
+        />
       </motion.div>
-    </motion.div>
+
+      <motion.div
+        aria-hidden
+        className="pointer-events-none fixed top-0 left-0 z-[95]"
+        style={{ x: springX, y: springY }}
+      >
+        <motion.div
+          className="flex items-center justify-center rounded-full border border-accent text-[0.58rem] font-medium tracking-[0.16em] text-on-accent uppercase"
+          initial={false}
+          animate={{
+            width: size,
+            height: size,
+            x: -size / 2,
+            y: -size / 2,
+            opacity,
+            scale: pressed ? 0.86 : 1,
+            backgroundColor: showLabel ? 'var(--accent)' : mode === 'media' ? 'var(--accent-wash)' : 'rgba(0,0,0,0)',
+          }}
+          transition={{ type: 'spring', stiffness: 320, damping: 28, mass: 0.45 }}
+        >
+          <motion.span
+            initial={false}
+            animate={{ opacity: showLabel ? 1 : 0, scale: showLabel ? 1 : 0.8 }}
+            transition={{ duration: 0.18 }}
+            className="px-3 text-center leading-tight"
+          >
+            {label}
+          </motion.span>
+        </motion.div>
+      </motion.div>
+    </>
   )
 }
