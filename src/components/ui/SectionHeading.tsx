@@ -14,6 +14,8 @@ interface SectionHeadingProps {
   as?: 'h1' | 'h2' | 'h3'
   size?: 'display' | 'title' | 'heading'
   className?: string
+  /** Extra classes for the title only, e.g. a different font. */
+  titleClassName?: string
   id?: string
 }
 
@@ -37,6 +39,7 @@ export function SectionHeading({
   as = 'h2',
   size = 'title',
   className,
+  titleClassName,
   id,
 }: SectionHeadingProps) {
   return (
@@ -55,7 +58,7 @@ export function SectionHeading({
             <AnimatedText
               as={as}
               text={title}
-              className={cn(sizeClasses[size], 'max-w-[22ch] font-display text-ink')}
+              className={cn(sizeClasses[size], 'max-w-[22ch] font-display text-ink', titleClassName)}
             />
             {action && (
               <Reveal className="shrink-0 lg:pb-2" delay={0.1}>

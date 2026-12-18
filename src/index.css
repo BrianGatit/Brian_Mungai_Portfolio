@@ -114,6 +114,7 @@
   --color-series-4: var(--series-4);
 
   /* type families */
+  --font-poppins: 'Poppins', 'Inter', system-ui, sans-serif;
   --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;

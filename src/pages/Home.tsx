@@ -373,6 +373,7 @@ function WritingPreview() {
         index="04"
         label="Writing"
         title={['Notes on building', 'things that think']}
+        titleClassName="font-poppins font-semibold tracking-normal"
         lead="Essays on engineering, evaluation, data and craft — written mostly to work out what I actually believe about a problem."
         action={<ArrowLink to="/writing">All writing</ArrowLink>}
       />
