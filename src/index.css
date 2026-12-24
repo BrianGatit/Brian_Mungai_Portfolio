@@ -115,7 +115,7 @@
 
   /* type families */
   --font-poppins: 'Poppins', 'Inter', system-ui, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
@@ -125,24 +125,24 @@
      column at 1440px — display type that overflows its measure is the fastest
      way to make a portfolio look untested. */
   --text-mega: clamp(2.1rem, 8.8vw, 8.75rem);
-  --text-mega--line-height: 0.86;
+  --text-mega--line-height: 0.92;
   --text-mega--letter-spacing: -0.042em;
-  --text-mega--font-weight: 500;
+  --text-mega--font-weight: 600;
 
   --text-display: clamp(2.3rem, 6.6vw, 6rem);
-  --text-display--line-height: 0.92;
+  --text-display--line-height: 0.98;
   --text-display--letter-spacing: -0.04em;
-  --text-display--font-weight: 500;
+  --text-display--font-weight: 600;
 
   --text-title: clamp(2rem, 4.4vw, 3.5rem);
-  --text-title--line-height: 0.98;
+  --text-title--line-height: 1.04;
   --text-title--letter-spacing: -0.032em;
-  --text-title--font-weight: 500;
+  --text-title--font-weight: 600;
 
   --text-heading: clamp(1.5rem, 2.4vw, 2.125rem);
   --text-heading--line-height: 1.08;
   --text-heading--letter-spacing: -0.024em;
-  --text-heading--font-weight: 500;
+  --text-heading--font-weight: 600;
 
   --text-subhead: clamp(1.15rem, 1.5vw, 1.4rem);
   --text-subhead--line-height: 1.3;

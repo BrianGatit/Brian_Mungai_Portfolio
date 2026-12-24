@@ -2,6 +2,105 @@ import type { Article } from '@/types'
 
 export const articles: Article[] = [
   {
+    slug: 'anthropomorphic-vs-non-anthropomorphic-ai',
+    title: 'Anthropomorphic vs Non-Anthropomorphic AI: The Art of Contextual Agent Design',
+    dek:
+      'Should an agent nurture human-like connection, or function purely as a tool? The answer depends on the ' +
+      'context it serves and the function it performs.',
+    category: 'AI',
+    date: '2026-12-18',
+    // ~430 words.
+    readingTime: 2,
+    tags: ['Agents', 'Prompt Engineering', 'Systems Design'],
+    body: [
+      {
+        type: 'lead',
+        text:
+          'I’m excited to announce that AI won’t take your job — unless you know a thing or two about prompt ' +
+          'engineering. Let’s talk about it.',
+      },
+      {
+        type: 'p',
+        text:
+          'There is an interesting discussion in AI about anthropomorphic versus non-anthropomorphic approaches to ' +
+          'designing LLM agents, and LLMs more broadly.',
+      },
+      {
+        type: 'quote',
+        text:
+          'Should the model be designed to nurture human-like emotional connection, or purely function as a ' +
+          'utilitarian tool?',
+      },
+      {
+        type: 'p',
+        text: 'The “right” decision often involves nuance and subjectivity.',
+      },
+
+      { type: 'h2', text: 'Context matters: education vs cybersecurity' },
+      { type: 'h3', text: 'Education: emotional resonance' },
+      {
+        type: 'p',
+        text:
+          'Consider an agentic education system with principals, teachers and students. Prompts designed for ' +
+          '“teacher” agents might benefit from human-like elements such as empathy and encouragement, reflecting the ' +
+          'needs of conscious and sentient people like students. In this context, emotional resonance may take ' +
+          'precedence over transparency and neutrality.',
+      },
+      { type: 'h3', text: 'Cybersecurity: instrumental precision' },
+      {
+        type: 'p',
+        text:
+          'Now consider a cybersecurity response team. Here, agents may need a non-anthropomorphic or hybrid ' +
+          'configuration built on an instrumental paradigm, where objectivity, consistency and unambiguous ' +
+          'communication take precedence over emotional resonance or relational depth.',
+      },
+
+      { type: 'h2', text: 'Systems-level thinking' },
+      {
+        type: 'p',
+        text:
+          'When designing agents, we must think from both a holistic and an atomistic point of view. Two questions ' +
+          'come first:',
+      },
+      {
+        type: 'list',
+        ordered: true,
+        items: ['What is my agent’s core function?', 'How does it integrate into the larger system?'],
+      },
+      {
+        type: 'p',
+        text:
+          'This kind of systems-level thinking ensures that agents contribute meaningfully at both the local and ' +
+          'the global level.',
+      },
+      {
+        type: 'p',
+        text:
+          'Agents can address specialised use cases when their design reflects contextual specificity and clearly ' +
+          'defined functional objectives. However, prompt engineering often remains constrained by the engineer’s ' +
+          'conceptual limits and attention to detail. Whether prompting models like ChatGPT or embedding LLMs into ' +
+          'workflows, performance is frequently capped by ad hoc strategies that lack a rigorous, system-level ' +
+          'understanding of the task domain.',
+      },
+
+      { type: 'h2', text: 'The double-edged sword' },
+      {
+        type: 'p',
+        text:
+          'At the same time, over-engineering or excessive detail cuts both ways — it can reduce adaptability or ' +
+          'create unintended complexity. It will be important to watch how enterprises and AI startups evolve their ' +
+          'prompting strategies to align agent behaviour with real-world context and operational demands.',
+      },
+      {
+        type: 'note',
+        text:
+          'The key lies in finding the right balance between anthropomorphic warmth and non-anthropomorphic ' +
+          'precision — always guided by the specific context and intended function of the AI agent.',
+      },
+    ],
+  },
+
+  {
     slug: 'school-never-prepared-us-for-real-life',
     title: 'School Never Prepared Us for Real Life',
     dek: 'It prepared us for questions that already had answers.',

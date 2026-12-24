@@ -110,7 +110,7 @@ export default function Contact() {
             <dl className="flex flex-col border-t border-line">
               {[
                 { label: 'Email', value: site.email },
-                { label: 'Based in', value: `${site.location} · ${site.timezone}` },
+                { label: 'Based in', value: site.location },
                 { label: 'Availability', value: site.availability },
                 { label: 'Response', value: 'Within two working days' },
               ].map((row) => (

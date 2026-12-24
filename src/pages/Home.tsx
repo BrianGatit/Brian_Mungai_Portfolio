@@ -1,9 +1,8 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
-import { featuredProjects } from '@/data/projects'
 import { featuredArticles, articles } from '@/data/writing'
-import { site, stats, services, story } from '@/data/site'
+import { site } from '@/data/site'
 import { toolMarquee } from '@/data/skills'
 import { useSeo } from '@/hooks/useSeo'
 import { AnimatedText } from '@/components/ui/AnimatedText'
@@ -16,7 +15,6 @@ import { HeroAtmosphere } from '@/components/hero/HeroAtmosphere'
 import { IdentityLine } from '@/components/hero/IdentityLine'
 import { ScrollCue } from '@/components/hero/ScrollCue'
 import { SectionHeading } from '@/components/ui/SectionHeading'
-import { ProjectGrid } from '@/components/project/ProjectGrid'
 import { ArticleCard } from '@/components/writing/ArticleCard'
 import { HeroVisual } from '@/components/visual/HeroVisual'
 import { Portrait } from '@/components/visual/Portrait'
@@ -244,121 +242,6 @@ function Disciplines() {
 }
 
 /* ------------------------------------------------------------------ *\
-   Selected work
-\* ------------------------------------------------------------------ */
-
-function SelectedWork() {
-  return (
-    <section className="u-shell py-20 md:py-28" aria-labelledby="work-heading">
-      <SectionHeading
-        id="work-heading"
-        index="02"
-        label="Selected work"
-        title={['Case studies, not', 'screenshots']}
-        lead="Four projects that show the whole arc: the decision behind them, the system that was built, and what actually changed as a result."
-        action={<ArrowLink to="/work">All nine projects</ArrowLink>}
-      />
-
-      <ProjectGrid projects={featuredProjects} className="mt-16 md:mt-24" />
-    </section>
-  )
-}
-
-/* ------------------------------------------------------------------ *\
-   About preview
-\* ------------------------------------------------------------------ */
-
-function AboutPreview() {
-  return (
-    <section className="u-shell py-20 md:py-28" aria-labelledby="about-heading">
-      <SectionHeading
-        id="about-heading"
-        index="03"
-        label="About"
-        title={['A designer who', 'ships, an engineer', 'who measures']}
-        action={<ArrowLink to="/about">Full background</ArrowLink>}
-      />
-
-      <div className="mt-14 grid grid-cols-1 gap-12 md:mt-20 lg:grid-cols-12 lg:gap-16">
-        {/* A specimen plate rather than a second photograph — the portrait
-            leads the hero, and repeating it here would dilute it. */}
-        <Reveal className="lg:col-span-5" y={20}>
-          <div className="relative aspect-[4/5] overflow-hidden border border-line bg-surface">
-            <ProjectVisual seed="practice-specimen-plate" discipline="design" title={site.shortName} />
-            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 border-t border-line bg-page/85 p-4 backdrop-blur-[2px]">
-              <span className="u-eyebrow text-ink">Plate A — one system</span>
-              <span className="u-eyebrow text-ink-faint">
-                {site.location.split(',')[0]} · {site.since}—
-              </span>
-            </div>
-          </div>
-        </Reveal>
-
-        <div className="lg:col-span-7">
-          <RevealGroup stagger={0.1}>
-            {story.map((paragraph, index) => (
-              <RevealItem key={index}>
-                <p
-                  className={
-                    index === 0
-                      ? 'max-w-[52ch] font-display text-[clamp(1.2rem,1.9vw,1.6rem)] leading-[1.42] tracking-[-0.02em] text-ink'
-                      : 'mt-6 max-w-[60ch] text-[1.0625rem] leading-[1.75] text-ink-secondary'
-                  }
-                >
-                  {paragraph}
-                </p>
-              </RevealItem>
-            ))}
-          </RevealGroup>
-
-          {/* statistics */}
-          <RevealGroup
-            as="dl"
-            className="mt-12 grid grid-cols-2 gap-x-8 gap-y-10 border-t border-line pt-10 lg:grid-cols-4"
-            stagger={0.07}
-          >
-            {stats.map((stat) => (
-              <RevealItem key={stat.label} className="flex flex-col">
-                <dd className="order-1 font-display text-[clamp(2.2rem,3.6vw,3.2rem)] leading-none font-medium tracking-[-0.04em] text-ink">
-                  {stat.value}
-                  <span className="text-accent">{stat.suffix}</span>
-                </dd>
-                <dt className="order-2 mt-3 max-w-[18ch] font-mono text-[0.65rem] leading-relaxed tracking-[0.12em] text-ink-muted uppercase">
-                  {stat.label}
-                </dt>
-              </RevealItem>
-            ))}
-          </RevealGroup>
-        </div>
-      </div>
-
-      {/* services */}
-      <RevealGroup className="mt-20 grid grid-cols-1 gap-px bg-line md:mt-28 lg:grid-cols-3" stagger={0.08}>
-        {services.map((service, index) => (
-          <RevealItem key={service.id} className="flex flex-col gap-5 bg-page p-6 md:p-8">
-            <div className="flex items-baseline justify-between">
-              <h3 className="font-display text-[1.125rem] font-medium tracking-[-0.02em] text-ink md:text-[1.25rem]">
-                {service.title}
-              </h3>
-              <span className="u-eyebrow text-ink-faint u-tabular">{`0${index + 1}`}</span>
-            </div>
-            <p className="max-w-[40ch] text-[0.9375rem] leading-relaxed text-ink-secondary">{service.body}</p>
-            <ul className="mt-auto flex flex-col gap-2 border-t border-line pt-5">
-              {service.deliverables.map((deliverable) => (
-                <li key={deliverable} className="flex items-center gap-2.5 text-[0.875rem] text-ink-muted">
-                  <span aria-hidden className="h-px w-3 bg-accent" />
-                  {deliverable}
-                </li>
-              ))}
-            </ul>
-          </RevealItem>
-        ))}
-      </RevealGroup>
-    </section>
-  )
-}
-
-/* ------------------------------------------------------------------ *\
    Writing preview
 \* ------------------------------------------------------------------ */
 
@@ -370,9 +253,9 @@ function WritingPreview() {
     <section className="u-shell py-20 md:py-28" aria-labelledby="writing-heading">
       <SectionHeading
         id="writing-heading"
-        index="04"
+        index="02"
         label="Writing"
-        title={['Notes on building', 'things that think']}
+        title="Building is Art"
         titleClassName="font-poppins font-semibold tracking-normal"
         lead="Essays on engineering, evaluation, data and craft — written mostly to work out what I actually believe about a problem."
         action={<ArrowLink to="/writing">All writing</ArrowLink>}
@@ -457,8 +340,6 @@ export default function Home() {
       </div>
 
       <Disciplines />
-      <SelectedWork />
-      <AboutPreview />
       <WritingPreview />
       <ContactBand />
     </>

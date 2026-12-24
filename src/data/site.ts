@@ -21,7 +21,7 @@ export const site = {
     'Engineering solutions that matter.',
     'Creating technology with purpose.',
   ],
-  email: 'hello@brianmungai.com',
+  email: 'mungaibrian011@gmail.com',
   url: 'https://brianmungai.com',
   tagline: 'I design the identity, engineer the product, model the data and build the intelligent systems around it.',
   bio:

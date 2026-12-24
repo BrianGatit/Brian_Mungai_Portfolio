@@ -12,6 +12,8 @@ interface ProjectVisualProps {
   discipline: Discipline
   /** Used for the ghost letterform in the design motif. */
   title?: string
+  /** Draw the artwork without any lettering (design motif only). */
+  textless?: boolean
   className?: string
 }
 
@@ -22,8 +24,8 @@ interface ProjectVisualProps {
  * discipline-specific drawing keeps the grid looking art-directed instead of
  * filled with grey placeholder boxes. Set `cover` on a project to replace it.
  */
-export function ProjectVisual({ seed, discipline, title, className }: ProjectVisualProps) {
-  const art = useMemo(() => buildArt(seed, discipline, title), [seed, discipline, title])
+export function ProjectVisual({ seed, discipline, title, textless = false, className }: ProjectVisualProps) {
+  const art = useMemo(() => buildArt(seed, discipline, title, textless), [seed, discipline, title, textless])
 
   return (
     <svg
@@ -38,7 +40,7 @@ export function ProjectVisual({ seed, discipline, title, className }: ProjectVis
   )
 }
 
-function buildArt(seed: string, discipline: Discipline, title?: string) {
+function buildArt(seed: string, discipline: Discipline, title?: string, textless = false) {
   switch (discipline) {
     case 'engineering':
       return <ArchitectureMotif seed={seed} />
@@ -47,7 +49,7 @@ function buildArt(seed: string, discipline: Discipline, title?: string) {
     case 'ai':
       return <EmbeddingMotif seed={seed} />
     case 'design':
-      return <SpecimenMotif seed={seed} title={title} />
+      return <SpecimenMotif seed={seed} title={title} textless={textless} />
   }
 }
 
@@ -314,7 +316,7 @@ function EmbeddingMotif({ seed }: { seed: string }) {
    Design — a type specimen on an exposed grid.
 \* ------------------------------------------------------------------ */
 
-function SpecimenMotif({ seed, title }: { seed: string; title?: string }) {
+function SpecimenMotif({ seed, title, textless = false }: { seed: string; title?: string; textless?: boolean }) {
   const { block, rules } = useMemo(() => {
     const rnd = makeRandom(`${seed}-design`)
     return {
@@ -344,33 +346,37 @@ function SpecimenMotif({ seed, title }: { seed: string; title?: string }) {
           <path key={y} d={`M60 ${y} H${W - 60}`} />
         ))}
       </g>
-      <text
-        x={W * 0.52}
-        y={H * 0.5}
-        textAnchor="middle"
-        dominantBaseline="central"
-        fontFamily="'Space Grotesk', sans-serif"
-        fontSize={330}
-        fontWeight={500}
-        letterSpacing="-0.05em"
-        fill="none"
-        stroke="var(--ink)"
-        strokeWidth={1.4}
-        opacity={0.9}
-      >
-        {glyph}
-      </text>
-      <text
-        x={W - 62}
-        y={H - 56}
-        textAnchor="end"
-        fontFamily="'JetBrains Mono', monospace"
-        fontSize={13}
-        letterSpacing="0.22em"
-        fill="var(--ink-muted)"
-      >
-        SPECIMEN
-      </text>
+      {!textless && (
+        <>
+          <text
+            x={W * 0.52}
+            y={H * 0.5}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontFamily="'Space Grotesk', sans-serif"
+            fontSize={330}
+            fontWeight={500}
+            letterSpacing="-0.05em"
+            fill="none"
+            stroke="var(--ink)"
+            strokeWidth={1.4}
+            opacity={0.9}
+          >
+            {glyph}
+          </text>
+          <text
+            x={W - 62}
+            y={H - 56}
+            textAnchor="end"
+            fontFamily="'JetBrains Mono', monospace"
+            fontSize={13}
+            letterSpacing="0.22em"
+            fill="var(--ink-muted)"
+          >
+            SPECIMEN
+          </text>
+        </>
+      )}
       <Registration />
     </>
   )

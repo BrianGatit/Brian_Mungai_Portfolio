@@ -29,7 +29,7 @@ export default function Writing() {
     <>
       <PageHeader
         eyebrow="Writing"
-        title={['Notes on building', 'things that think']}
+        title="Building is Art"
         lead="Essays written mostly to work out what I actually believe about a problem — evaluation, domain modelling, retrieval, typography and the places they overlap."
         meta={[
           { label: 'Pieces', value: `${articles.length} published` },
