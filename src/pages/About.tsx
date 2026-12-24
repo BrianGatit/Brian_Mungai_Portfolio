@@ -18,6 +18,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading'
 import { ArticleCard } from '@/components/writing/ArticleCard'
 import { HeroVisual } from '@/components/visual/HeroVisual'
 import { Portrait } from '@/components/visual/Portrait'
+import { BlossomTree } from '@/components/visual/BlossomTree'
 import { ProjectVisual } from '@/components/visual/ProjectVisual'
 import { easeEditorial } from '@/utils/motion'
 import { usePageParallax } from '@/hooks/useParallax'
@@ -321,11 +322,67 @@ function ContactBand() {
    Page
 \* ------------------------------------------------------------------ */
 
-export default function Home() {
+/* ------------------------------------------------------------------ *\
+   Building is art
+\* ------------------------------------------------------------------ */
+
+function BuildingIsArt() {
+  return (
+    <section className="u-shell py-20 md:py-28" aria-labelledby="art-heading">
+      <RuleLine />
+      <div className="grid grid-cols-1 gap-12 pt-12 md:pt-16 lg:grid-cols-12 lg:gap-16">
+        <Reveal className="lg:col-span-6" y={20}>
+          <div className="relative aspect-[4/3] overflow-hidden border border-line bg-[#0b0b0c]">
+            <BlossomTree />
+          </div>
+        </Reveal>
+
+        <div className="lg:col-span-6 lg:pt-2">
+          <Reveal y={14}>
+            <h2 id="art-heading" className="text-title font-display text-ink">
+              Building is art<span className="text-accent">.</span>
+            </h2>
+          </Reveal>
+
+          <RevealGroup className="mt-8 flex flex-col gap-5 md:mt-10" stagger={0.08}>
+            <RevealItem>
+              {/* One paragraph; key phrases are lifted to full-strength ink, and
+                  the line it all turns on — intention — takes the accent. */}
+              <p className="max-w-[58ch] text-[1.0625rem] leading-[1.8] text-ink-secondary">
+                At some point, I stopped thinking about tech as just a set of tools and started seeing it as{' '}
+                <strong className="font-medium text-ink">something you can shape</strong>, like writing or design —
+                something you can question, improve and get better at over time. That’s what pushed me to start{' '}
+                <strong className="font-medium text-ink">building things for myself and for other people</strong>:
+                anything that begins as <strong className="font-medium text-ink">“what if?”</strong> and turns into
+                something real. It eventually led me into{' '}
+                <strong className="font-medium text-ink">AI, ML and research</strong>; right now, I’m finishing a paper
+                on <strong className="font-medium text-ink">how LLMs explain credit risk</strong> — how complex models
+                can communicate their reasoning in ways that actually make sense to people. What matters most to me,
+                though, is <strong className="font-semibold text-accent">intention</strong>. Technical skills are
+                powerful not because they’re rare, but because they give you{' '}
+                <strong className="font-medium text-ink">agency to shape what’s around you</strong>. When used well,
+                they create{' '}
+                <strong className="font-medium text-ink">opportunities for more than just yourself</strong>.
+              </p>
+            </RevealItem>
+            <RevealItem className="mt-3 flex flex-col items-start gap-5">
+              <p className="max-w-[54ch] text-[1.0625rem] leading-[1.75] text-ink">
+                If any of this resonates, reach out. I’d love to connect.
+              </p>
+              <ArrowLink to="/contact">Get in touch</ArrowLink>
+            </RevealItem>
+          </RevealGroup>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default function About() {
   useSeo({
     title: `${site.name} — ${site.role}`,
     description: site.tagline,
-    path: '/',
+    path: '/about',
   })
 
   return (
@@ -339,6 +396,7 @@ export default function Home() {
         </div>
       </div>
 
+      <BuildingIsArt />
       <Disciplines />
       <WritingPreview />
       <ContactBand />

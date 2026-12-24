@@ -2,7 +2,6 @@ import { renderToString } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import type { ReactElement } from 'react'
 import { ThemeProvider } from '@/hooks/useTheme'
-import Home from '@/pages/Home'
 import About from '@/pages/About'
 import Work from '@/pages/Work'
 import WorkDetail from '@/pages/WorkDetail'
@@ -56,9 +55,9 @@ function render(testCase: Case) {
 export function runSmoke() {
   const cases: Case[] = [
     {
-      path: '/',
-      pattern: '/',
-      element: <Home />,
+      path: '/about',
+      pattern: '/about',
+      element: <About />,
       expect: 'CREATIVE DEVELOPER',
       // The hero headline is split into letters and its roles rotate, so
       // assert the one accessible sentence is intact, every role reserves its
@@ -78,7 +77,6 @@ export function runSmoke() {
         'id="hero-heading"',
       ],
     },
-    { path: '/about', pattern: '/about', element: <About />, expect: 'Trajectory' },
     { path: '/work', pattern: '/work', element: <Work />, expect: 'four disciplines' },
     { path: '/engineering', pattern: '/engineering', element: <Engineering />, expect: 'Architecture' },
     { path: '/data-science', pattern: '/data-science', element: <DataScience />, expect: 'Leading question' },

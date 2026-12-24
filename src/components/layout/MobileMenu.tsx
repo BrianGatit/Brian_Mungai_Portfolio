@@ -73,8 +73,7 @@ export function MobileMenu({ open, onClose, currentPath }: MobileMenuProps) {
           <nav className="u-shell flex flex-1 flex-col justify-center gap-10 py-8" aria-label="Site">
             <ul className="flex flex-col">
               {primaryNav.map((navItem, index) => {
-                const isActive =
-                  navItem.to === '/' ? currentPath === '/' : currentPath.startsWith(navItem.to)
+                const isActive = currentPath.startsWith(navItem.to)
                 return (
                   <motion.li key={navItem.to} variants={item} className="border-b border-line">
                     <Link

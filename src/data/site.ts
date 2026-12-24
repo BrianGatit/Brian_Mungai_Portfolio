@@ -59,14 +59,13 @@ export const site = {
 export const socials = [
   { label: 'GitHub', handle: '@brianmungai', href: 'https://github.com/brianmungai' },
   { label: 'LinkedIn', handle: 'in/brianmungai', href: 'https://www.linkedin.com/in/brianmungai' },
-  { label: 'X / Twitter', handle: '@brianmungai', href: 'https://x.com/brianmungai' },
+  { label: 'X / Twitter', handle: '@itsBrianMungai', href: 'https://x.com/itsBrianMungai' },
   { label: 'Dribbble', handle: '@brianmungai', href: 'https://dribbble.com/brianmungai' },
   { label: 'Read.cv', handle: 'brianmungai', href: 'https://read.cv/brianmungai' },
 ] as const
 
 /** Primary navigation — kept deliberately short. */
 export const primaryNav = [
-  { label: 'Home', to: '/' },
   { label: 'About', to: '/about' },
   { label: 'Work', to: '/work' },
   { label: 'Writing', to: '/writing' },

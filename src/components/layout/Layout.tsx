@@ -1,17 +1,17 @@
 import { Suspense, lazy, useEffect, type ComponentType } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence } from 'motion/react'
 import { Navbar } from './Navbar'
 import { Footer } from './Footer'
 import { PageTransition, ScrollMemory } from './PageTransition'
 import { Ambient, Grain, ScrollProgress } from '@/components/ui/Chrome'
 import { Cursor } from '@/components/ui/Cursor'
-import Home from '@/pages/Home'
+import About from '@/pages/About'
 
 /**
- * Everything except the home page is code-split: the case-study and article
- * pages carry the bulk of the content, and a visitor who lands on the home
- * page should not download them.
+ * Everything except the About page — the landing page — is code-split: the
+ * case-study and article pages carry the bulk of the content, and a visitor
+ * who lands on About should not download them.
  */
 type PageModule = { default: ComponentType }
 
@@ -35,7 +35,6 @@ function lazyPage(load: () => Promise<PageModule>) {
   return Object.assign(Page, { preload })
 }
 
-const About = lazyPage(() => import('@/pages/About'))
 const Work = lazyPage(() => import('@/pages/Work'))
 const WorkDetail = lazyPage(() => import('@/pages/WorkDetail'))
 const Engineering = lazyPage(() => import('@/pages/Engineering'))
@@ -50,9 +49,8 @@ function pageFor(pathname: string) {
   const [first, second] = pathname.split('/').filter(Boolean)
   switch (first) {
     case undefined:
-      return null
     case 'about':
-      return About
+      return null
     case 'work':
       return second ? WorkDetail : Work
     case 'engineering':
@@ -123,14 +121,8 @@ export function Layout() {
         <Suspense fallback={<RouteFallback />}>
           <AnimatePresence mode="wait" initial={false}>
             <Routes location={location} key={location.pathname}>
-              <Route
-                path="/"
-                element={
-                  <PageTransition>
-                    <Home />
-                  </PageTransition>
-                }
-              />
+              {/* There is no separate home page: the root opens About. */}
+              <Route path="/" element={<Navigate to="/about" replace />} />
               <Route
                 path="/about"
                 element={

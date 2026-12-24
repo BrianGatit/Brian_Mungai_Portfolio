@@ -31,8 +31,8 @@ export default function NotFound({ context = 'page' }: { context?: 'page' | 'pro
       </Reveal>
 
       <Reveal y={14} delay={0.35} className="mt-12 flex flex-wrap items-center gap-4">
-        <MagneticButton to="/" size="lg" withArrow>
-          Back to home
+        <MagneticButton to="/about" size="lg" withArrow>
+          Back to the start
         </MagneticButton>
         <MagneticButton to="/work" variant="outline" size="lg">
           See the work

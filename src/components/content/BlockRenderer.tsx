@@ -7,6 +7,35 @@ import { Reveal } from '@/components/ui/Reveal'
 const measure = 'max-w-[68ch]'
 
 /**
+ * Inline emphasis inside prose: `**phrase**` lifts a key phrase to full-strength
+ * ink, and `==phrase==` gives the one idea a paragraph turns on the accent.
+ */
+function Inline({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*]+\*\*|==[^=]+==)/g)
+  return (
+    <>
+      {parts.map((part, index) => {
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+          return (
+            <strong key={index} className="font-medium text-ink">
+              {part.slice(2, -2)}
+            </strong>
+          )
+        }
+        if (part.startsWith('==') && part.endsWith('==') && part.length > 4) {
+          return (
+            <strong key={index} className="font-semibold text-accent">
+              {part.slice(2, -2)}
+            </strong>
+          )
+        }
+        return part
+      })}
+    </>
+  )
+}
+
+/**
  * Long-form renderer for articles and case-study prose.
  *
  * Text stays inside a 68-character measure; charts and figures are allowed to
@@ -39,7 +68,7 @@ export function BlockRenderer({
                     'font-display text-[clamp(1.2rem,1.9vw,1.6rem)] leading-[1.42] font-normal tracking-[-0.02em] text-ink',
                   )}
                 >
-                  {block.text}
+                  <Inline text={block.text} />
                 </p>
               </Reveal>
             )
@@ -47,7 +76,9 @@ export function BlockRenderer({
           case 'p':
             return (
               <Reveal key={index} y={14}>
-                <p className={cn(measure, 'text-[1.0625rem] leading-[1.75] text-ink-secondary')}>{block.text}</p>
+                <p className={cn(measure, 'text-[1.0625rem] leading-[1.8] text-ink-secondary')}>
+                  <Inline text={block.text} />
+                </p>
               </Reveal>
             )
 
@@ -87,7 +118,9 @@ export function BlockRenderer({
                         <span className="u-eyebrow mt-[0.45rem] shrink-0 text-accent u-tabular">
                           {String(itemIndex + 1).padStart(2, '0')}
                         </span>
-                        <span className="text-[1.0625rem] leading-[1.7] text-ink-secondary">{item}</span>
+                        <span className="text-[1.0625rem] leading-[1.7] text-ink-secondary">
+                          <Inline text={item} />
+                        </span>
                       </li>
                     ))}
                   </ol>
@@ -96,7 +129,9 @@ export function BlockRenderer({
                     {block.items.map((item, itemIndex) => (
                       <li key={itemIndex} className="flex gap-4">
                         <span aria-hidden className="mt-[0.85rem] h-px w-5 shrink-0 bg-accent" />
-                        <span className="text-[1.0625rem] leading-[1.7] text-ink-secondary">{item}</span>
+                        <span className="text-[1.0625rem] leading-[1.7] text-ink-secondary">
+                          <Inline text={item} />
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -137,7 +172,9 @@ export function BlockRenderer({
               <Reveal key={index} y={14}>
                 <aside className={cn(measure, 'border border-line bg-accent-wash p-5 md:p-6')}>
                   <p className="u-eyebrow mb-2.5 text-accent">Note</p>
-                  <p className="text-[0.9375rem] leading-[1.7] text-ink-secondary">{block.text}</p>
+                  <p className="text-[0.9375rem] leading-[1.7] text-ink-secondary">
+                    <Inline text={block.text} />
+                  </p>
                 </aside>
               </Reveal>
             )

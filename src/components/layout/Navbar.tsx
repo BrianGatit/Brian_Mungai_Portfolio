@@ -10,13 +10,13 @@ import { LogoMark } from '@/components/ui/Logo'
 import { MagneticButton } from '@/components/ui/MagneticButton'
 import { MobileMenu } from './MobileMenu'
 
-/** The logo mark doubles as the home link. */
+/** The logo mark doubles as the link to the About (landing) page. */
 function Monogram() {
   return (
     <Link
-      to="/"
+      to="/about"
       className="group flex items-center gap-3"
-      aria-label={`${site.name} — home`}
+      aria-label={`${site.name} — about`}
     >
       <LogoMark className="h-8 w-auto shrink-0 md:h-9" />
       <span className="hidden flex-col leading-tight sm:flex">
@@ -64,7 +64,6 @@ export function Navbar() {
               <li key={item.to}>
                 <NavLink
                   to={item.to}
-                  end={item.to === '/'}
                   className={({ isActive }) =>
                     cn(
                       'group relative block py-1 font-mono text-[0.7rem] tracking-[0.16em] uppercase transition-colors duration-300',
